@@ -8,9 +8,9 @@ type SectionHeadingProps = {
 export function SectionHeading({ title, description }: SectionHeadingProps) {
   return (
     <div className="text-left">
-      <h2 className="text-3xl font-semibold sm:text-4xl">{title}</h2>
+      <h2 className="ed-display text-5xl sm:text-6xl lg:text-7xl">{title}</h2>
       {description ? (
-        <div className="mt-3 text-base opacity-80 md:text-lg">
+        <div className="mt-4 max-w-2xl text-base opacity-80 md:text-lg">
           <Markdown>{description}</Markdown>
         </div>
       ) : null}

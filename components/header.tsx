@@ -29,11 +29,11 @@ export function Header({
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.08] text-white">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-9">
+    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-(--ed-black)/80 text-white backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-9">
         <div className="relative z-60 flex items-center">
-          {logo && (
-            <Link href="/">
+          <Link href="/" className="flex items-center gap-2.5">
+            {logo ? (
               <Image
                 src={logo}
                 alt={logoAlt}
@@ -42,8 +42,20 @@ export function Header({
                 className="relative z-60 h-8 w-auto object-contain object-left"
                 draggable={false}
               />
-            </Link>
-          )}
+            ) : (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="inline-block text-lg leading-none text-(--ed-neon) motion-safe:animate-[ed-spin-slow_14s_linear_infinite]"
+                >
+                  ✳
+                </span>
+                <span className="text-sm font-bold uppercase tracking-[0.14em]">
+                  Build to Think
+                </span>
+              </>
+            )}
+          </Link>
         </div>
 
         <Navbar nav={nav} ctaText={ctaText} ctaHref={ctaHref} />

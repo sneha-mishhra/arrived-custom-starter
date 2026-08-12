@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { Magnetic } from "./magnetic";
 import { ScrollLink } from "./scroll-link";
 
 export type NavLinkItem = {
@@ -32,7 +33,7 @@ export function Navbar({ nav, ctaText, ctaHref }: NavbarProps) {
   }, []);
 
   return (
-    <nav className="hidden items-center gap-6 font-(family-name:--font-space-mono) text-xs uppercase tracking-[0.12em] text-white md:flex">
+    <nav className="hidden items-center gap-6 text-xs uppercase tracking-[0.12em] text-white md:flex">
       {nav.map((link) => {
         const linkHash = hashOf(link.href);
         const isActive = linkHash === activeHash && activeHash !== "";
@@ -47,7 +48,7 @@ export function Navbar({ nav, ctaText, ctaHref }: NavbarProps) {
             <span
               aria-hidden="true"
               className={`inline-block h-1.5 w-1.5 transition-colors ${
-                isActive ? "bg-[#163EE8]" : "bg-white/40"
+                isActive ? "bg-(--ed-neon)" : "bg-white/40"
               }`}
             />
           </ScrollLink>
@@ -55,13 +56,11 @@ export function Navbar({ nav, ctaText, ctaHref }: NavbarProps) {
       })}
 
       {ctaHref && ctaText ? (
-        <ScrollLink
-          href={ctaHref}
-          className="ml-2 inline-flex items-center gap-1.5 rounded-md bg-(--event-primary-bg) px-4 py-2 font-bold text-(--event-primary-text) transition-opacity hover:opacity-90"
-        >
-          {ctaText}
-          <span aria-hidden="true">↗</span>
-        </ScrollLink>
+        <Magnetic className="ml-2 inline-block" pull={0.25}>
+          <ScrollLink href={ctaHref} className="ed-cta ed-cta-sm">
+            {ctaText}
+          </ScrollLink>
+        </Magnetic>
       ) : null}
     </nav>
   );

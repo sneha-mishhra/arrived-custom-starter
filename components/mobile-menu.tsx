@@ -61,7 +61,7 @@ export function MobileMenu({ nav, ctaText, ctaHref }: MobileMenuProps) {
             </DialogPrimitive.Close>
           </div>
 
-          <nav className="flex flex-col gap-1 px-4 font-(family-name:--font-space-mono) text-sm uppercase tracking-[0.12em]">
+          <nav className="flex flex-col gap-1 px-4 text-sm uppercase tracking-[0.12em]">
             {nav.map((link) => {
               const linkHash = hashOf(link.href);
               const isActive =
@@ -81,7 +81,7 @@ export function MobileMenu({ nav, ctaText, ctaHref }: MobileMenuProps) {
                   <span
                     aria-hidden="true"
                     className={`inline-block h-1.5 w-1.5 transition-colors ${
-                      isActive ? "bg-[#163EE8]" : "bg-white/40"
+                      isActive ? "bg-(--ed-neon)" : "bg-white/40"
                     }`}
                   />
                 </ScrollLink>
@@ -94,10 +94,9 @@ export function MobileMenu({ nav, ctaText, ctaHref }: MobileMenuProps) {
               <ScrollLink
                 href={ctaHref}
                 onAfterScroll={() => setOpen(false)}
-                className="flex items-center justify-center gap-1.5 rounded-md bg-(--event-primary-bg) px-4 py-3 text-center font-(family-name:--font-space-mono) text-sm font-bold uppercase tracking-[0.12em] text-(--event-primary-text)"
+                className="ed-cta w-full"
               >
                 {ctaText}
-                <span aria-hidden="true">↗</span>
               </ScrollLink>
             </div>
           ) : null}

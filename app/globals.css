@@ -10,10 +10,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-dm-sans);
-  --font-mono: monospace;
-  --font-heading: var(--font-lora);
-  --font-body: var(--font-dm-sans);
+  --font-sans: var(--app-typeface);
+  --font-mono: ui-monospace, monospace;
+  --font-heading: var(--app-typeface);
+  --font-body: var(--app-typeface);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -53,6 +53,12 @@
 }
 
 :root {
+  /* Primary typeface. Deliberately NOT named --font-*: Tailwind v4 claims
+     that prefix as a theme namespace and strips stray declarations using it.
+     Fhoscar ships no files with this repo, so it renders as Verdana until a
+     woff2 is added and declared with @font-face here. */
+  --app-typeface: Fhoscar, Verdana, sans-serif;
+
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -135,5 +141,191 @@
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
+}
+
+/* Editions-style utilities */
+
+/* Small uppercase utilitarian label */
+.ed-label {
+  font-family: var(--app-typeface);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
+/* Neon CTA: plain rectangle, sentence case, page typeface. */
+.ed-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--app-typeface);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 0.85rem 2.25rem;
+  color: #14140A;
+  background-color: var(--ed-neon);
+  transition: background-color 0.3s ease;
+}
+
+.ed-cta:hover {
+  background-color: #ffffff;
+}
+
+/* Compact variant for the header, where vertical space is tight */
+.ed-cta-sm {
+  font-size: 0.875rem;
+  padding: 0.6rem 1.5rem;
+}
+
+/* Giant section heading, Editions scale.
+   Weight note: Verdana ships only Regular (400) and Bold (700), so 600 renders
+   identically to 700 and reads too heavy next to the serif italic. 500 drops
+   it to Verdana Regular, which is the lighter setting actually available.
+   Once Fhoscar is installed this maps to its Medium/Semibold if it has one. */
+.ed-display {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 0.94;
+}
+
+/* Slow drift for the asterisk field */
+@keyframes ed-drift {
+  0% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -14px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ed-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Diagonal wipe reveal (used by the ladder mark) */
+.ed-wipe {
+  mask-image: linear-gradient(135deg, #000 45%, transparent 55%);
+  -webkit-mask-image: linear-gradient(135deg, #000 45%, transparent 55%);
+  mask-size: 300% 300%;
+  -webkit-mask-size: 300% 300%;
+  mask-position: 100% 100%;
+  -webkit-mask-position: 100% 100%;
+  animation: ed-wipe-in 1.8s cubic-bezier(0.65, 0, 0.35, 1) 0.5s forwards;
+}
+
+@keyframes ed-wipe-in {
+  to {
+    mask-position: 0% 0%;
+    -webkit-mask-position: 0% 0%;
+  }
+}
+
+/* Same wipe, but held until the intro curtain has lifted */
+.ed-wipe-gated {
+  animation-play-state: paused;
+}
+
+[data-intro-done="true"] .ed-wipe-gated {
+  animation-play-state: running;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-wipe {
+    animation: none;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}
+
+/* Text selection uses the neon CTA colour. Applied via Tailwind's
+   `selection:` variant on <body> (see app/(event)/layout.tsx): a hand-written
+   ::selection rule here gets stripped by the Lightning CSS pipeline. */
+
+/* Film grain: fixed SVG noise over the whole page. Cheap (one repeating
+   background) and animated in steps so it flickers like real grain. */
+.ed-grain::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0.15;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  animation: ed-grain-shift 0.7s steps(3) infinite;
+}
+
+@keyframes ed-grain-shift {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-3%, 2%); }
+  66% { transform: translate(2%, -3%); }
+  100% { transform: translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-grain::after {
+    animation: none;
+  }
+}
+
+/* Custom cursor: hide the native one only once JS has swapped it in */
+.has-custom-cursor,
+.has-custom-cursor * {
+  cursor: none !important;
+}
+
+/* Neon corner brackets that appear on card hover */
+.ed-card {
+  position: relative;
+  transition: background-color 0.35s ease;
+}
+
+.ed-card::before,
+.ed-card::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--ed-neon);
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.ed-card::before {
+  top: 14px;
+  left: 14px;
+  border-top: 2px solid;
+  border-left: 2px solid;
+  transform: translate(6px, 6px);
+}
+
+.ed-card::after {
+  bottom: 14px;
+  right: 14px;
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+  transform: translate(-6px, -6px);
+}
+
+.ed-card:hover::before,
+.ed-card:hover::after {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+/* Scrolling marquee strip */
+.ed-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: ed-marquee 28s linear infinite;
+}
+
+@keyframes ed-marquee {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-marquee-track {
+    animation: none;
+  }
 }
 

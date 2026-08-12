@@ -150,7 +150,7 @@ export function RegistrationForm({
           htmlFor="marketing_opt_in"
           className="text-sm font-normal leading-relaxed"
         >
-          I agree to receive marketing emails about future events from Flagright.
+          I agree to receive updates about future Build To Think events.
         </Label>
       </div>
 
@@ -167,10 +167,9 @@ export function RegistrationForm({
       <Button
         type="submit"
         disabled={isPending}
-        className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-(--event-primary-bg) px-4 py-3 font-(family-name:--font-space-mono) text-xs font-bold uppercase tracking-[0.12em] text-(--event-primary-text) transition-opacity hover:bg-(--event-primary-bg) hover:opacity-90"
+        className="ed-cta mt-2 h-auto w-full"
       >
-        {isPending ? "Submitting…" : buttonText || "Request to Join"}
-        <span aria-hidden="true">↗</span>
+        {isPending ? "Submitting…" : buttonText || "Request to join"}
       </Button>
     </form>
   );

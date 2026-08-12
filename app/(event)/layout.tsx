@@ -1,27 +1,14 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
-import { DM_Sans, Lora, Space_Mono } from "next/font/google";
 import "../globals.css";
 
 import { EventShell } from "@/components/event-shell";
-import { styleValue } from "@/components/helpers";
 import { getPublicEvent } from "@/lib/happily/queries";
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-});
-
-const lora = Lora({
-  variable: "--font-lora",
-  subsets: ["latin"],
-});
-
-const spaceMono = Space_Mono({
-  variable: "--font-space-mono",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-});
+// Single typeface across the page: Fhoscar with a Verdana fallback, set as
+// --app-typeface in globals.css. Fhoscar is not a Google font and no files
+// ship with the repo, so it renders as Verdana until a woff2 is added and
+// declared with @font-face there.
 
 export async function generateMetadata(): Promise<Metadata> {
   const { event } = await getPublicEvent();
@@ -45,31 +32,38 @@ export default async function EventLayout({
   children: React.ReactNode;
 }>) {
   const eventData = await getPublicEvent();
-  const styles = eventData.event.styles;
 
-  // Page = all black + all white text. Flagright Blue reserved for CTA buttons:
-  // - --event-primary-bg drives nav CTA, mobile menu CTA, submit button, calendar
-  //   button (see navbar / mobile-menu / registration-form / add-to-calendar).
-  // - --event-accent-bg drives the hero "Register" button.
-  // Section-level bgs (secondary, base) stay black so nothing but buttons is blue.
+  // Editions palette: black stage for hero + registration, cream content
+  // sections, olive-black ink, and the neon from the ladder wireframe as the
+  // single accent (drives CTAs via --event-primary-*).
   const eventVars = {
-    "--event-primary-bg": "#1668F7",
-    "--event-primary-text": "#FFFFFF",
-    "--event-secondary-bg": "#000000",
-    "--event-secondary-text": "#FFFFFF",
-    "--event-accent-bg": "#1668F7",
-    "--event-accent-text": "#FFFFFF",
-    "--event-base-bg": "#000000",
-    "--event-base-text": "#FFFFFF",
-    "--event-border-radius": styleValue(styles, "borderRadius", "8px"),
+    "--ed-black": "#050505",
+    "--ed-cream": "#F7F7EE",
+    "--ed-ink": "#292919",
+    "--ed-neon": "#DDFF00",
+    "--ed-peach": "#F2BFA4",
+    "--event-primary-bg": "#DDFF00",
+    "--event-primary-text": "#1A1A00",
+    "--event-secondary-bg": "#050505",
+    "--event-secondary-text": "#F7F7EE",
+    "--event-accent-bg": "#DDFF00",
+    "--event-accent-text": "#1A1A00",
+    "--event-base-bg": "#050505",
+    "--event-base-text": "#F7F7EE",
+    "--event-border-radius": "0px",
   } as CSSProperties;
 
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${lora.variable} ${spaceMono.variable} ${dmSans.className} h-full antialiased`}
+      className="h-full antialiased"
     >
-      <body style={eventVars} className="min-h-full flex flex-col">
+      {/* selection:* covers the element and its descendants, so the neon
+          highlight applies to every text selection on the page. */}
+      <body
+        style={eventVars}
+        className="min-h-full flex flex-col selection:bg-(--ed-neon) selection:text-[#1A1A00]"
+      >
         <EventShell eventData={eventData}>{children}</EventShell>
       </body>
     </html>

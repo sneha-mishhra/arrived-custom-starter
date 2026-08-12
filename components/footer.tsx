@@ -6,10 +6,10 @@ type FooterProps = {
 };
 
 const SOCIALS = [
-  { url: "https://www.linkedin.com/company/flagright/", label: "LinkedIn" },
-  { url: "https://www.youtube.com/@FlagrightHQ", label: "YouTube" },
-  { url: "https://twitter.com/FlagrightHQ", label: "X" },
-  { url: "https://medium.com/@Flagright", label: "Medium" },
+  { url: "https://www.linkedin.com/company/ideo/people/", label: "LinkedIn" },
+  { url: "https://www.instagram.com/ideo/?hl=en", label: "Instagram" },
+  { url: "https://x.com/ideo", label: "X" },
+  { url: "https://www.youtube.com/user/ideo", label: "YouTube" },
 ];
 
 export function Footer({ baseTextColor: _baseTextColor }: FooterProps) {
@@ -18,23 +18,22 @@ export function Footer({ baseTextColor: _baseTextColor }: FooterProps) {
       {/* Social row */}
       <div className="flex items-center justify-center gap-3 border-b border-white/[0.08] px-9 py-8">
         {SOCIALS.map((s) => (
-          <a
+          // SocialIcon renders its own <a>, so the styled wrapper must not
+          // be a link itself (nested anchors break hydration).
+          <span
             key={s.url}
-            href={s.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={s.label}
             className="grid h-11 w-11 place-items-center rounded-md border border-white/[0.08] transition-colors hover:border-white/30"
           >
             <SocialIcon
               url={s.url}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={s.label}
               style={{ width: 22, height: 22 }}
               bgColor="transparent"
               fgColor="#ffffff"
             />
-          </a>
+          </span>
         ))}
       </div>
 

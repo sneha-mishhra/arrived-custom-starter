@@ -2,12 +2,17 @@ import type { PublicEventData } from "@/lib/happily/types";
 
 import { AgendaList } from "./agenda-list";
 import { Container } from "./container";
-import { ContentSection } from "./content-section";
+import { EditionsHero } from "./editions-hero";
+import {
+  ChallengeSection,
+  DetailsSection,
+  EditionsHeading,
+  EditionsMarquee,
+} from "./editions-sections";
 import { FaqList } from "./faq-list";
 import { hasText, text } from "./helpers";
-import { HeroSection } from "./hero-section";
-import { Markdown } from "./markdown";
 import { RegistrationForm } from "./registration-form";
+import { Reveal } from "./scroll-reveal";
 import { SectionHeading } from "./section-heading";
 import { SpeakersGrid } from "./speakers-grid";
 import { SponsorsGrid } from "./sponsors-grid";
@@ -24,25 +29,24 @@ export function EventPage({ eventData, eventId, env }: EventPageProps) {
 
   return (
     <main>
-      <HeroSection event={event} formActive={form?.is_active} />
+      <EditionsHero event={event} formActive={form?.is_active} />
 
-      {hasText(content.aboutTitle) || hasText(content.aboutDescription) ? (
-        <ContentSection
-          id="about"
-          title={text(content.aboutTitle, "About")}
-          description={content.aboutDescription}
-          image={content.aboutImage}
-          wrapperClassName="pt-32"
-        />
+      {/* Practical hooks, not the challenge question: that runs as the big
+          serif line in the section immediately below. */}
+      <EditionsMarquee
+        items={[
+          "Limited spots",
+          "Hosted by IDEO London",
+          "September 11–12, 2026",
+        ]}
+      />
+
+      {hasText(content.aboutDescription) ? (
+        <ChallengeSection description={content.aboutDescription!} />
       ) : null}
 
-      {hasText(content.agendaTitle) || hasText(content.agendaDescription) ? (
-        <Container id="panel-theme">
-          <SectionHeading
-            title={text(content.agendaTitle, "Panel Discussion Theme")}
-            description={content.agendaDescription}
-          />
-        </Container>
+      {hasText(content.agendaDescription) ? (
+        <DetailsSection description={content.agendaDescription!} />
       ) : null}
 
       {sessions.length ? (
@@ -72,62 +76,68 @@ export function EventPage({ eventData, eventId, env }: EventPageProps) {
       ) : null}
 
       {form ? (
-        <Container
+        <section
           id="register"
-          className="max-w-7xl"
-          wrapperClassName="bg-black text-white pt-4"
+          className="relative z-10 w-full border-b border-white/[0.08] bg-(--ed-black) px-4 text-white sm:px-9"
         >
-          <div className="grid gap-10 md:grid-cols-2 md:items-start md:gap-8 lg:gap-12">
-            <div id="location" className="flex flex-col">
-              <h2 className="text-4xl font-semibold">Registration</h2>
-              <p className="mt-3 text-base opacity-80 md:text-lg">
-                To join the event, please register below.
-              </p>
-              <div className="mt-10 w-full">
-                <RegistrationForm
-                  eventId={eventId}
-                  env={env}
-                  form={form}
-                  redirectTo="/confirmation"
-                  buttonText={form.form_button_text}
-                />
+          <div className="mx-auto max-w-7xl border-x border-white/[0.08] px-4 py-20 sm:py-28 lg:px-12">
+            <EditionsHeading index="03" lead="Register" flourish="Now" dark />
+            <Reveal
+              stagger
+              delay={0.1}
+              className="mt-14 grid gap-12 lg:grid-cols-2 lg:gap-16"
+            >
+              <div>
+                <p className="max-w-md text-base leading-relaxed text-white/75 md:text-lg">
+                  Spots are limited and teams are capped at five. Tell us who
+                  you are and we&apos;ll take it from there.
+                </p>
+                <div className="mt-10 [&_input]:h-12 [&_input]:rounded-none [&_input]:border-white/20 [&_input]:bg-white/[0.04] [&_input]:text-white [&_input]:placeholder:text-white/30 [&_label]:text-xs [&_label]:font-bold [&_label]:uppercase [&_label]:tracking-[0.14em] [&_label]:text-white/70">
+                  <RegistrationForm
+                    eventId={eventId}
+                    env={env}
+                    form={form}
+                    redirectTo="/confirmation"
+                    buttonText={form.form_button_text}
+                  />
+                </div>
               </div>
-            </div>
 
-            <div className="flex flex-col">
-              <p className="text-base opacity-80 md:text-lg">
-                Please register to see the exact location of this event.
-              </p>
-              <div className="mt-6 overflow-hidden rounded-lg border border-white/[0.08]">
-                <iframe
-                  title="Kuala Lumpur, Malaysia"
-                  src="https://maps.google.com/maps?q=Kuala+Lumpur%2C+Malaysia&t=&z=12&ie=UTF8&iwloc=&output=embed"
-                  width="100%"
-                  height="520"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  className="block w-full border-0 [filter:invert(0.92)_hue-rotate(180deg)_saturate(0.9)_contrast(0.95)]"
-                />
+              <div className="flex flex-col">
+                <p className="ed-label text-white/60">Location</p>
+                <p className="mt-3 text-2xl font-bold">
+                  IDEO London
+                  <span className="ml-2 font-normal text-(--ed-neon)">
+                    London, UK
+                  </span>
+                </p>
+                <p className="mt-2 text-sm text-white/60">
+                  The exact address is shared once your registration is
+                  confirmed.
+                </p>
+                <div className="mt-8 overflow-hidden border border-white/[0.08]">
+                  {/* Area-level view only: the exact address is revealed
+                      after registration, mirroring the Luma listing. */}
+                  <iframe
+                    title="Clerkenwell, London"
+                    src="https://maps.google.com/maps?q=Clerkenwell,+London&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                    width="100%"
+                    height="440"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="block w-full border-0 [filter:invert(0.92)_hue-rotate(180deg)_saturate(0.9)_contrast(0.95)]"
+                  />
+                </div>
               </div>
-            </div>
+            </Reveal>
           </div>
-        </Container>
-      ) : null}
-
-      {hasText(content.companyAboutTitle) ||
-      hasText(content.companyAboutDescription) ? (
-        <ContentSection
-          id="host"
-          title={text(content.companyAboutTitle, "About the Host")}
-          description={content.companyAboutDescription}
-          image={content.companyAboutImage}
-        />
+        </section>
       ) : null}
 
       {sponsors.length ? (
         <Container id="sponsors">
           <SectionHeading
-            title={text(content.sponsorsTitle, "Sponsors")}
+            title={text(content.sponsorsTitle, "Our Sponsors")}
             description={content.sponsorsDescription}
           />
           <div className="mt-8">

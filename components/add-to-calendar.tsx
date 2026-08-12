@@ -71,7 +71,7 @@ export function AddToCalendar({ event, className }: AddToCalendarProps) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-1.5 rounded-md bg-(--event-primary-bg) px-4 py-2 font-(family-name:--font-space-mono) text-xs font-bold uppercase tracking-[0.12em] text-(--event-primary-text) transition-opacity hover:opacity-90"
+        className="ed-cta ed-cta-sm"
       >
         Add to Calendar
         <span aria-hidden="true">↗</span>
